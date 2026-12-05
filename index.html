@@ -1049,6 +1049,7 @@
       box-shadow: 0 1px 4px rgba(0,0,0,0.3);
     }
     .gf-cat[data-cat="Trendflow"].active { color: #4f8ef7; }
+    .gf-cat[data-cat="Cem"].active       { color: #a855f7; }
     .gf-cat[data-cat="eigene"].active    { color: var(--green); }
     .gf-cat[data-cat="Alle"].active      { color: var(--text-primary); }
 
@@ -1099,6 +1100,7 @@
 
     .gf-stadium[data-stadium="Challenge"].active { color: #f97316; }
     .gf-stadium[data-stadium="Funded"].active    { color: var(--green); }
+    .gf-stadium[data-stadium="Eigenkapital"].active { color: #4f8ef7; }
     .gf-stadium[data-stadium="Alle"].active      { color: var(--text-primary); }
 
     .gf-time {
@@ -2412,6 +2414,7 @@
         <!-- Setup-Kategorie-Filter -->
         <div class="global-filter" id="global-filter-cat">
           <button class="gf-cat active" data-cat="Trendflow">Trendflow</button>
+          <button class="gf-cat" data-cat="Cem">Cem</button>
           <button class="gf-cat" data-cat="eigene">eigene</button>
           <button class="gf-cat" data-cat="Alle">Alle</button>
         </div>
@@ -2428,6 +2431,7 @@
         <div class="global-filter" id="global-filter-stadium">
           <button class="gf-stadium" data-stadium="Challenge">Challenge</button>
           <button class="gf-stadium" data-stadium="Funded">Funded</button>
+          <button class="gf-stadium" data-stadium="Eigenkapital">Eigenkapital</button>
           <button class="gf-stadium active" data-stadium="Alle">Alle</button>
         </div>
 
@@ -2597,6 +2601,9 @@
               <option value="GBPJPY">GBPJPY</option>
               <option value="USDJPY">USDJPY</option>
               <option value="EURUSD">EURUSD</option>
+              <option value="DAX">DAX</option>
+              <option value="S&amp;P 500">S&amp;P 500</option>
+              <option value="Nasdaq">Nasdaq</option>
             </select>
             <select id="tl-filter-direction" class="tl-filter-select">
               <option value="">Long & Short</option>
@@ -2621,17 +2628,14 @@
               <option value="Bounce">Bounce</option>
               <option value="Newskorrektur">Newskorrektur</option>
               <option value="Intraday">Intraday</option>
+              <option value="Cem Setup 1">Cem Setup 1</option>
+              <option value="Cem Setup 2">Cem Setup 2</option>
+              <option value="Cem Setup 3">Cem Setup 3</option>
             </select>
             <select id="tl-filter-status" class="tl-filter-select">
               <option value="">Offen & Geschlossen</option>
               <option value="open">Offen</option>
               <option value="closed">Geschlossen</option>
-            </select>
-            <select id="tl-filter-risk" class="tl-filter-select">
-              <option value="">Alle Risiken</option>
-              <option value="500">500 USD</option>
-              <option value="750">750 USD</option>
-              <option value="1000">1000 USD</option>
             </select>
           </div>
           <div class="tl-filter-right">
@@ -2967,6 +2971,9 @@
               <option value="GBPJPY" selected>GBPJPY</option>
               <option value="USDJPY">USDJPY</option>
               <option value="EURUSD">EURUSD</option>
+              <option value="DAX">DAX</option>
+              <option value="S&amp;P 500">S&amp;P 500</option>
+              <option value="Nasdaq">Nasdaq</option>
             </select>
           </div>
           <div class="form-field">
@@ -3023,11 +3030,7 @@
           </div>
           <div class="form-field">
             <label class="form-label" for="trade-risk">Risiko (USD)</label>
-            <select id="trade-risk" class="form-select mono">
-              <option value="500">500</option>
-              <option value="750">750</option>
-              <option value="1000">1000</option>
-            </select>
+            <input type="number" id="trade-risk" class="form-input mono" placeholder="0.00" step="any" min="0">
           </div>
         </div>
 
@@ -3201,7 +3204,7 @@
           <select id="trade-stadium" class="form-select">
             <option value="Challenge" selected>Challenge</option>
             <option value="Funded">Funded</option>
-            <option value="Challenge + Funded">Challenge + Funded</option>
+            <option value="Eigenkapital">Eigenkapital</option>
           </select>
         </div>
         <div class="form-field">
@@ -3215,6 +3218,9 @@
             <option value="Bounce">Bounce</option>
             <option value="Newskorrektur">Newskorrektur</option>
             <option value="Intraday">Intraday</option>
+            <option value="Cem Setup 1">Cem Setup 1</option>
+            <option value="Cem Setup 2">Cem Setup 2</option>
+            <option value="Cem Setup 3">Cem Setup 3</option>
           </select>
         </div>
         <div style="display:flex; align-items:flex-end; gap:14px;">
@@ -3422,6 +3428,7 @@
   }
 
   const EIGENE_SETUPS    = ['Newskorrektur', 'Intraday'];
+  const CEM_SETUPS       = ['Cem Setup 1', 'Cem Setup 2', 'Cem Setup 3'];
 
   function liveTrades() {
     const f   = AppState.activeTypFilter;
@@ -3438,13 +3445,16 @@
     if (s !== 'Alle')
       trades = trades.filter(t => {
         const st = t.stadium || 'Challenge';
+        if (s === 'Eigenkapital') return st === s;
         return st === s || st === 'Challenge + Funded';
       });
 
     if (cat === 'eigene')
       trades = trades.filter(t => EIGENE_SETUPS.includes(t.setup));
+    else if (cat === 'Cem')
+      trades = trades.filter(t => CEM_SETUPS.includes(t.setup));
     else if (cat === 'Trendflow')
-      trades = trades.filter(t => !EIGENE_SETUPS.includes(t.setup));
+      trades = trades.filter(t => !EIGENE_SETUPS.includes(t.setup) && !CEM_SETUPS.includes(t.setup));
     else if (cat === 'Alle') {
       const predecessorIds = new Set(AppState.trades.filter(t => t.predecessor_id).map(t => t.predecessor_id));
       trades = trades.filter(t => !predecessorIds.has(t.id));
@@ -3870,7 +3880,7 @@
     const sym = (symbol || '').toUpperCase();
     if (sym.includes('JPY')) return 100;    // JPY-Paare: pip = 0.01
     if (['XAUUSD','XAGUSD'].includes(sym)) return 100; // Metalle
-    if (['US30','US500','NAS100','GER40'].includes(sym)) return 1;
+    if (['US30','US500','NAS100','GER40','DAX','S&P 500','NASDAQ'].includes(sym)) return 1;
     return 10000; // Standard Forex: pip = 0.0001
   }
 
@@ -3952,7 +3962,7 @@
 
   document.getElementById('trade-pnl').addEventListener('input', recalcNetPnl);
   document.getElementById('trade-commission').addEventListener('input', recalcNetPnl);
-  document.getElementById('trade-risk').addEventListener('change', recalcNetPnl);
+  document.getElementById('trade-risk').addEventListener('input', recalcNetPnl);
 
   /* =============================================
      SCREENSHOT UPLOAD (Entry & Exit)
@@ -4106,7 +4116,7 @@
     document.getElementById('trade-vermeidbarer-loss').checked = false;
     document.getElementById('trade-typ').value     = 'Live';
     document.getElementById('trade-stadium').value = 'Challenge';
-    document.getElementById('trade-risk').value    = '1000';
+    document.getElementById('trade-risk').value    = '';
     document.getElementById('status-closed').checked = true;
     document.getElementById('dir-long').checked      = true;
     document.querySelectorAll('#section-checklist input[type="checkbox"]').forEach(cb => cb.checked = false);
@@ -4143,7 +4153,7 @@
     if (predField) predField.style.display = t.setup === 'Intraday' ? 'flex' : 'none';
     document.getElementById('trade-typ').value       = t.typ       || 'Live';
     document.getElementById('trade-stadium').value   = t.stadium   || 'Challenge';
-    document.getElementById('trade-risk').value      = t.risk      || '1000';
+    document.getElementById('trade-risk').value      = t.risk      || '';
     document.getElementById('trade-notes').value     = t.notes     || '';
     document.getElementById('trade-review').value    = t.review    || '';
     // Textarea-Höhe sofort anpassen
@@ -4323,7 +4333,6 @@
     const fSess   = document.getElementById('tl-filter-session')?.value   || '';
     const fSetup  = document.getElementById('tl-filter-setup')?.value     || '';
     const fStatus = document.getElementById('tl-filter-status')?.value    || '';
-    const fRisk   = document.getElementById('tl-filter-risk')?.value      || '';
 
     return liveTrades().filter(t => {
       if (fSym    && t.symbol    !== fSym)                   return false;
@@ -4331,7 +4340,6 @@
       if (fSess   && t.session   !== fSess)                  return false;
       if (fSetup  && t.setup     !== fSetup)                 return false;
       if (fStatus && t.status    !== fStatus)                return false;
-      if (fRisk   && String(parseFloat(t.risk)||0) !== String(parseFloat(fRisk))) return false;
       if (search) {
         const hay = [t.symbol, t.setup, t.notes, t.session, t.typ].join(' ').toLowerCase();
         if (!hay.includes(search)) return false;
@@ -4438,8 +4446,8 @@
         </td>
         <td class="tl-td">
           <span style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600;white-space:nowrap;
-            background:${t.stadium==='Funded'?'var(--green-dim)':t.stadium==='Challenge + Funded'?'var(--accent-dim)':'rgba(249,115,22,0.15)'};
-            color:${t.stadium==='Funded'?'var(--green)':t.stadium==='Challenge + Funded'?'var(--accent)':'#f97316'}">
+            background:${t.stadium==='Funded'?'var(--green-dim)':(t.stadium==='Challenge + Funded'||t.stadium==='Eigenkapital')?'var(--accent-dim)':'rgba(249,115,22,0.15)'};
+            color:${t.stadium==='Funded'?'var(--green)':(t.stadium==='Challenge + Funded'||t.stadium==='Eigenkapital')?'var(--accent)':'#f97316'}">
             ${t.stadium||'Challenge'}
           </span>
         </td>
@@ -4491,7 +4499,7 @@
 
   // Filter-Events
   ['tl-search','tl-filter-symbol','tl-filter-direction',
-   'tl-filter-session','tl-filter-setup','tl-filter-status','tl-filter-risk'].forEach(id => {
+   'tl-filter-session','tl-filter-setup','tl-filter-status'].forEach(id => {
     document.getElementById(id)?.addEventListener('input', () => {
       document.getElementById(id).classList.toggle(
         'active', document.getElementById(id).value !== '');
@@ -4501,7 +4509,7 @@
 
   document.getElementById('tl-reset-filters')?.addEventListener('click', () => {
     ['tl-search','tl-filter-symbol','tl-filter-direction',
-     'tl-filter-session','tl-filter-setup','tl-filter-status','tl-filter-risk'].forEach(id => {
+     'tl-filter-session','tl-filter-setup','tl-filter-status'].forEach(id => {
       const el = document.getElementById(id);
       if (el) { el.value = ''; el.classList.remove('active'); }
     });
