@@ -2266,7 +2266,7 @@
 
 
     /* =============================================
-       MONATSREPORT (Bildschirm + Druck/PDF)
+       MONATSREPORT
     ============================================= */
     .rp-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
     .rp-month-label { font-weight: 700; font-size: 15px; min-width: 150px; text-align: center; }
@@ -2331,21 +2331,6 @@
       .rp-head h2 { font-size: 24px; }
       .rp-day { padding: 4px 5px; min-height: 52px; }
       .rp-day-val { font-size: 11px; }
-    }
-
-    @media print {
-      @page { size: A4; margin: 10mm; }
-      body.rp-mode, body.rp-mode html { background: #fff !important; height: auto !important; }
-      body.rp-mode .sidebar, body.rp-mode .topbar, body.rp-mode .rp-toolbar,
-      body.rp-mode .sidebar-overlay, body.rp-mode .modal-overlay, body.rp-mode #trade-drawer,
-      body.rp-mode .toast-container, body.rp-mode #login-screen { display: none !important; }
-      body.rp-mode .app-shell { display: block !important; height: auto !important; overflow: visible !important; }
-      body.rp-mode .main-area, body.rp-mode .page-content { display: block !important; height: auto !important; overflow: visible !important; padding: 0 !important; }
-      body.rp-mode .page { display: none !important; }
-      body.rp-mode #page-report { display: block !important; }
-      body.rp-mode .rp-sheet { border-radius: 0; max-width: none; margin: 0; padding: 0; break-after: page; page-break-after: always; break-inside: avoid; }
-      body.rp-mode .rp-sheet:last-child { break-after: auto; page-break-after: auto; }
-      body.rp-mode * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
 </head>
@@ -2996,7 +2981,7 @@
           <span class="rp-month-label" id="rp-month-label"></span>
           <button class="btn btn-ghost" id="rp-next" aria-label="Nächster Monat">›</button>
           <span class="rp-hint">Der Monat wird hier gewählt (Zeitraum-Filter oben gilt nicht). Die übrigen Filter wirken auch im Report.</span>
-          <button class="btn btn-primary" id="rp-print">Als PDF speichern / drucken</button>
+          <button class="btn btn-primary" id="rp-pdf">PDF herunterladen</button>
         </div>
         <div id="rp-doc"></div>
       </section>
@@ -3466,7 +3451,6 @@
     document.getElementById('topbar-label').textContent = pages[pageId].label;
 
     currentPage = pageId;
-    document.body.classList.toggle('rp-mode', pageId === 'report');
     if (pageId === 'report')     renderReport();
     if (pageId === 'statistics') setTimeout(renderCharts, 50);
     if (pageId === 'dashboard')   setTimeout(renderCalendar, 50);
@@ -5941,16 +5925,49 @@
     if (++reportMonth > 11) { reportMonth = 0; reportYear++; }
     renderReport();
   });
-  document.getElementById('rp-print').addEventListener('click', () => window.print());
 
-  // Dateiname beim Speichern als PDF = Titel der Seite
-  let rpOldTitle = null;
-  window.addEventListener('beforeprint', () => {
-    if (currentPage === 'report') { rpOldTitle = document.title; document.title = `Monatsreport ${MONTHS_DE[reportMonth]} ${reportYear}`; }
-  });
-  window.addEventListener('afterprint', () => {
-    if (rpOldTitle !== null) { document.title = rpOldTitle; rpOldTitle = null; }
-  });
+  /* ---- Direkter PDF-Download (ohne Druckdialog) ---- */
+  function rpLoadScript(src) {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`script[src="${src}"]`)) return resolve();
+      const el = document.createElement('script');
+      el.src = src; el.onload = resolve;
+      el.onerror = () => reject(new Error('Bibliothek konnte nicht geladen werden'));
+      document.head.appendChild(el);
+    });
+  }
+
+  async function rpDownloadPdf() {
+    const btn = document.getElementById('rp-pdf');
+    const sheets = document.querySelectorAll('#rp-doc .rp-sheet');
+    if (!sheets.length) { showToast('Kein Report zum Speichern', 'error'); return; }
+    const oldLabel = btn.textContent;
+    btn.disabled = true; btn.textContent = 'PDF wird erstellt …';
+    try {
+      await rpLoadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+      await rpLoadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
+      const pageW = 297, pageH = 210, m = 10;
+      let first = true;
+      for (const sheet of sheets) {
+        const canvas = await html2canvas(sheet, { scale: 2, backgroundColor: '#ffffff', useCORS: true, windowWidth: 1100 });
+        let w = pageW - 2 * m;
+        let h = canvas.height * w / canvas.width;
+        if (h > pageH - 2 * m) { h = pageH - 2 * m; w = canvas.width * h / canvas.height; }
+        if (!first) pdf.addPage();
+        first = false;
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', (pageW - w) / 2, m, w, h);
+      }
+      pdf.save(`Monatsreport-${MONTHS_DE[reportMonth]}-${reportYear}.pdf`);
+    } catch (err) {
+      showToast('PDF-Fehler: ' + err.message, 'error');
+    } finally {
+      btn.disabled = false; btn.textContent = oldLabel;
+    }
+  }
+  document.getElementById('rp-pdf').addEventListener('click', rpDownloadPdf);
+
 
   /* ---- Beim Start: Session prüfen ---- */
   (async () => {
