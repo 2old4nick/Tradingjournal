@@ -2264,6 +2264,89 @@
       .chart-grid { gap: 8px; margin-bottom: 16px; }
     }
 
+
+    /* =============================================
+       MONATSREPORT (Bildschirm + Druck/PDF)
+    ============================================= */
+    .rp-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .rp-month-label { font-weight: 700; font-size: 15px; min-width: 150px; text-align: center; }
+    .rp-hint { color: var(--text-muted); font-size: 12px; flex: 1; min-width: 200px; }
+
+    .rp-sheet {
+      background: #fff; color: #15233f; border-radius: 10px;
+      padding: 26px; margin: 0 auto 22px; max-width: 920px;
+      font-family: var(--font-ui); font-size: 13px; line-height: 1.45;
+    }
+    .rp-head { background: #15233f; color: #fff; border-radius: 8px; padding: 22px 26px; margin-bottom: 18px; }
+    .rp-kicker { font-size: 10px; letter-spacing: 0.18em; font-weight: 700; color: #aab6c8; margin-bottom: 6px; }
+    .rp-head h2 { font-size: 30px; line-height: 1.15; font-weight: 800; margin: 0 0 8px; }
+    .rp-head p { font-size: 12px; color: #c9d2e0; margin: 0; }
+
+    .rp-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+    .rp-kpi { border: 1px solid #d5dde8; border-radius: 8px; padding: 10px 12px; }
+    .rp-kpi-label { font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; color: #6b7a90; }
+    .rp-kpi-value { font-size: 20px; font-weight: 800; margin: 4px 0 2px; }
+    .rp-kpi-sub { font-size: 11px; color: #6b7a90; }
+    .rp-sheet .pos { color: #2e7d55; }
+    .rp-sheet .neg { color: #b5452b; }
+
+    .rp-h3 { font-size: 15px; font-weight: 800; margin: 0 0 8px; color: #15233f; }
+    .rp-insights { list-style: none; margin: 0 0 12px; padding: 0; }
+    .rp-insights li { position: relative; padding: 7px 0 7px 18px; border-bottom: 1px solid #e3e9f0; }
+    .rp-insights li::before { content: ''; position: absolute; left: 2px; top: 13px; width: 8px; height: 8px; border-radius: 50%; background: #e0773d; }
+    .rp-note { font-size: 11px; color: #6b7a90; margin: 8px 0 0; }
+
+    .rp-cal { display: grid; grid-template-columns: repeat(var(--rp-cols), 1fr) 1.15fr; gap: 6px; }
+    .rp-cal-h { font-size: 10px; letter-spacing: 0.12em; font-weight: 700; color: #6b7a90; text-align: center; padding: 2px 0 4px; }
+    .rp-day { border-radius: 7px; padding: 7px 8px; min-height: 62px; background: #eef2f6; color: #15233f; }
+    .rp-day.empty { background: transparent; }
+    .rp-day.none { background: #f3f6f9; color: #8793a6; }
+    .rp-day.pos { background: #2e7d55; color: #fff; }
+    .rp-day.neg { background: #b5452b; color: #fff; }
+    .rp-day.flat { background: #8793a6; color: #fff; }
+    .rp-day.week { background: #15233f; color: #fff; }
+    .rp-day-date { font-size: 10px; font-weight: 700; opacity: 0.8; }
+    .rp-day-val { font-size: 14px; font-weight: 800; margin-top: 2px; }
+    .rp-day-sub { font-size: 10px; opacity: 0.85; }
+    .rp-legend { font-size: 11px; color: #6b7a90; margin-top: 10px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .rp-legend .lg { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-left: 8px; }
+    .rp-legend .lg.pos { background: #2e7d55; } .rp-legend .lg.neg { background: #b5452b; } .rp-legend .lg.flat { background: #8793a6; }
+
+    .rp-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 26px; margin-bottom: 8px; }
+    .rp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .rp-table th { text-align: left; font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7a90; padding: 6px 4px; border-bottom: 2px solid #15233f; }
+    .rp-table td { padding: 7px 4px; border-bottom: 1px solid #e3e9f0; }
+    .rp-table .r { text-align: right; font-variant-numeric: tabular-nums; }
+    .rp-table tr.hl td { background: #eef2f6; font-weight: 700; }
+
+    .rp-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; font-size: 10.5px; color: #8793a6; }
+    .rp-pg { background: #e0773d; color: #fff; border-radius: 50%; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+    .rp-empty { background: var(--bg-card); border: 1px dashed var(--border-default); border-radius: 10px; padding: 40px 20px; text-align: center; color: var(--text-muted); }
+    .rp-empty span { font-size: 12px; }
+
+    @media (max-width: 700px) {
+      .rp-sheet { padding: 14px; }
+      .rp-kpis { grid-template-columns: repeat(2, 1fr); }
+      .rp-cols { grid-template-columns: 1fr; }
+      .rp-head h2 { font-size: 24px; }
+      .rp-day { padding: 4px 5px; min-height: 52px; }
+      .rp-day-val { font-size: 11px; }
+    }
+
+    @media print {
+      @page { size: A4; margin: 10mm; }
+      body.rp-mode, body.rp-mode html { background: #fff !important; height: auto !important; }
+      body.rp-mode .sidebar, body.rp-mode .topbar, body.rp-mode .rp-toolbar,
+      body.rp-mode .sidebar-overlay, body.rp-mode .modal-overlay, body.rp-mode #trade-drawer,
+      body.rp-mode .toast-container, body.rp-mode #login-screen { display: none !important; }
+      body.rp-mode .app-shell { display: block !important; height: auto !important; overflow: visible !important; }
+      body.rp-mode .main-area, body.rp-mode .page-content { display: block !important; height: auto !important; overflow: visible !important; padding: 0 !important; }
+      body.rp-mode .page { display: none !important; }
+      body.rp-mode #page-report { display: block !important; }
+      body.rp-mode .rp-sheet { border-radius: 0; max-width: none; margin: 0; padding: 0; break-after: page; page-break-after: always; break-inside: avoid; }
+      body.rp-mode .rp-sheet:last-child { break-after: auto; page-break-after: auto; }
+      body.rp-mode * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
   </style>
 </head>
 <body>
@@ -2356,6 +2439,14 @@
           <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
         </svg>
         Analyse
+      </div>
+
+      <div class="nav-item" data-page="report">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>
+          <line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>
+        </svg>
+        Monatsreport
       </div>
 
     </nav>
@@ -2898,6 +2989,18 @@
       </section>
 
       <!-- ====== EINSTELLUNGEN ====== -->
+      <!-- ====== MONATSREPORT ====== -->
+      <section class="page" id="page-report">
+        <div class="rp-toolbar">
+          <button class="btn btn-ghost" id="rp-prev" aria-label="Vorheriger Monat">‹</button>
+          <span class="rp-month-label" id="rp-month-label"></span>
+          <button class="btn btn-ghost" id="rp-next" aria-label="Nächster Monat">›</button>
+          <span class="rp-hint">Der Monat wird hier gewählt (Zeitraum-Filter oben gilt nicht). Die übrigen Filter wirken auch im Report.</span>
+          <button class="btn btn-primary" id="rp-print">Als PDF speichern / drucken</button>
+        </div>
+        <div id="rp-doc"></div>
+      </section>
+
       <section class="page" id="page-settings">
         <div class="settings-grid">
           <div class="settings-card">
@@ -3340,6 +3443,7 @@
     statistics: { el: document.getElementById('page-statistics'),  title: 'Statistiken',    label: 'TRADES' },
     analyse:    { el: document.getElementById('page-analyse'),     title: 'Analyse',        label: 'TRADES' },
     setups:     { el: document.createElement('div'), title: 'Setup-Analyse', label: 'TRADES' },
+    report:     { el: document.getElementById('page-report'),      title: 'Monatsreport',   label: 'TRADES' },
     settings:   { el: document.getElementById('page-settings'),    title: 'Einstellungen',  label: 'SYSTEM' },
   };
 
@@ -3362,6 +3466,8 @@
     document.getElementById('topbar-label').textContent = pages[pageId].label;
 
     currentPage = pageId;
+    document.body.classList.toggle('rp-mode', pageId === 'report');
+    if (pageId === 'report')     renderReport();
     if (pageId === 'statistics') setTimeout(renderCharts, 50);
     if (pageId === 'dashboard')   setTimeout(renderCalendar, 50);
   }
@@ -3477,6 +3583,7 @@
     renderTradeLog();
     if (currentPage === 'statistics') setTimeout(renderCharts,   50);
     if (currentPage === 'dashboard')   setTimeout(renderCalendar, 50);
+    if (currentPage === 'report')      renderReport();
   }
 
   // Privacy Toggle
@@ -5450,6 +5557,399 @@
       analyseList = [];
       showLogin();
     }
+  });
+
+  /* =============================================
+     MONATSREPORT
+     Seite 1 Performance · Seite 2 Kalender · Seite 3 Overtrading
+     Alle Werte in R (Netto = nach Kommission). Basis: abgeschlossene
+     Trades mit Risiko-Angabe, gefiltert wie überall (Typ, Kategorie,
+     Stadium, regelkonform) – nur der Monat wird im Report gewählt.
+  ============================================= */
+  let reportYear  = new Date().getFullYear();
+  let reportMonth = new Date().getMonth();
+
+  const rpSum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
+
+  function rpFmt(v, withSign = true) {
+    if (Math.abs(v) < 0.005) v = 0;
+    const s = Math.abs(v).toFixed(2).replace('.', ',');
+    return (v < 0 ? '−' : (withSign && v > 0 ? '+' : '')) + s;
+  }
+  const rpR   = v => rpFmt(v) + ' R';
+  const rpPct = (v, d = 0) => v == null ? '–' : v.toFixed(d).replace('.', ',') + ' %';
+  const rpPl  = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const rpCls = v => Math.abs(v) < 0.005 ? '' : (v > 0 ? 'pos' : 'neg');
+
+  /* ---- Trades des gewählten Monats (globale Filter, eigener Monat) ---- */
+  function rpTradesOfMonth(year, month) {
+    const saved = { r: AppState.activeTimeRange, f: AppState.timeFrom, t: AppState.timeTo };
+    AppState.activeTimeRange = 'custom';
+    AppState.timeFrom = new Date(year, month, 1);
+    AppState.timeTo   = new Date(year, month + 1, 0, 23, 59, 59, 999);
+    let list;
+    try { list = liveTrades(); }
+    finally {
+      AppState.activeTimeRange = saved.r;
+      AppState.timeFrom = saved.f;
+      AppState.timeTo   = saved.t;
+    }
+    return list.filter(t => t.status === 'closed' && t.pnl != null);
+  }
+
+  /* ---- Gruppenkennzahlen ---- */
+  function rpGroup(list) {
+    const w = list.filter(i => i.win).length;
+    const l = list.filter(i => i.loss).length;
+    return {
+      n: list.length, w, l,
+      be: list.length - w - l,
+      hit: (w + l) > 0 ? w / (w + l) * 100 : null,
+      net:   rpSum(list, i => i.net),
+      gross: rpSum(list, i => i.gross),
+      comm:  rpSum(list, i => i.comm),
+    };
+  }
+
+  /* ---- Szenario: Trades eines Tages in echter Reihenfolge, Regeln stoppen den Tag ---- */
+  function rpScenario(dayLists, rule) {
+    let n = 0, gross = 0, net = 0;
+    dayLists.forEach(list => {
+      let kept = 0, losses = 0;
+      for (const i of list) {
+        kept++; n++; gross += i.gross; net += i.net;
+        if (i.loss) losses++;
+        if ((rule.firstWin && i.win) || (rule.twoLosses && losses >= 2) || (rule.maxThree && kept >= 3)) break;
+      }
+    });
+    return { n, gross, net };
+  }
+
+  /* ---- Gesamte Berechnung (rein, ohne DOM) ---- */
+  function rpCompute(rawTrades) {
+    const items = [];
+    let skipped = 0;
+    rawTrades.forEach(t => {
+      const risk = Math.abs(parseFloat(t.risk) || 0);
+      if (risk <= 0) { skipped++; return; }
+      const net  = (parseFloat(t.pnl) || 0) / risk;
+      const comm = Math.abs(parseFloat(t.commission) || 0) / risk;
+      const be   = isBreakEven(t);
+      const pnl  = parseFloat(t.pnl) || 0;
+      const open = new Date(t.date_open);
+      items.push({
+        t, open, close: t.date_close ? new Date(t.date_close) : null,
+        key: calDayKey(open),
+        net, comm, gross: net + comm,
+        win: !be && pnl > 0, loss: !be && pnl < 0, be,
+        session: t.session || 'none',
+      });
+    });
+    items.sort((a, b) => a.open - b.open);
+
+    const days = {};
+    items.forEach(i => { (days[i.key] = days[i.key] || []).push(i); });
+    const dayKeys = Object.keys(days).sort();
+    dayKeys.forEach(k => days[k].forEach((i, idx) => { i.nr = idx + 1; }));
+
+    const total = rpGroup(items);
+    const winners = items.filter(i => i.win);
+    const losers  = items.filter(i => i.loss);
+    const sumWin  = rpSum(winners, i => i.net);
+    const sumLoss = Math.abs(rpSum(losers, i => i.net));
+    total.avgWin  = winners.length ? sumWin / winners.length  : null;
+    total.avgLoss = losers.length  ? sumLoss / losers.length  : null;
+    total.pf      = sumLoss > 0 ? sumWin / sumLoss : null;
+    total.sumWin  = sumWin;
+    total.sumLoss = sumLoss;
+    total.breakEvenHit = (total.avgWin != null && total.avgLoss != null)
+      ? total.avgLoss / (total.avgWin + total.avgLoss) * 100 : null;
+
+    const dayNet = {};
+    dayKeys.forEach(k => { dayNet[k] = rpSum(days[k], i => i.net); });
+    total.days     = dayKeys.length;
+    total.daysPlus = dayKeys.filter(k => dayNet[k] > 0.004).length;
+    total.bestDay  = dayKeys.length ? Math.max(...dayKeys.map(k => dayNet[k])) : null;
+    total.worstDay = dayKeys.length ? Math.min(...dayKeys.map(k => dayNet[k])) : null;
+
+    const byNr = [
+      { label: '1. Trade',        list: items.filter(i => i.nr === 1) },
+      { label: '2. Trade',        list: items.filter(i => i.nr === 2) },
+      { label: '3. Trade',        list: items.filter(i => i.nr === 3) },
+      { label: '4. Trade und mehr', list: items.filter(i => i.nr >= 4) },
+    ].map(g => ({ label: g.label, ...rpGroup(g.list) }));
+
+    const sessionOrder = ['asia', 'pre_london', 'london', 'pre_new_york', 'new_york', 'none'];
+    const bySession = sessionOrder
+      .map(s => ({ key: s, label: s === 'none' ? 'Ohne Session' : sessionLabel(s), ...rpGroup(items.filter(i => i.session === s)) }))
+      .filter(g => g.n > 0);
+
+    const byDayCount = [
+      { label: '1–3',        min: 1, max: 3 },
+      { label: '4–8',        min: 4, max: 8 },
+      { label: '9 und mehr', min: 9, max: Infinity },
+    ].map(b => {
+      const ks = dayKeys.filter(k => days[k].length >= b.min && days[k].length <= b.max);
+      return {
+        label: b.label, days: ks.length,
+        plus: ks.filter(k => dayNet[k] > 0.004).length,
+        trades: rpSum(ks, k => days[k].length),
+        net: rpSum(ks, k => dayNet[k]),
+      };
+    });
+
+    const dayLists = dayKeys.map(k => days[k]);
+    const scen = [
+      { label: 'Tatsächlich',                 n: total.n, gross: total.gross, net: total.net },
+      { label: 'A · Stopp nach 1. Gewinner',  ...rpScenario(dayLists, { firstWin: true }) },
+      { label: 'B · Stopp nach 2 Verlusten',  ...rpScenario(dayLists, { twoLosses: true }) },
+      { label: 'C · max. 3 Trades',           ...rpScenario(dayLists, { maxThree: true }) },
+      { label: 'D · A + B + C kombiniert',    ...rpScenario(dayLists, { firstWin: true, twoLosses: true, maxThree: true }), hl: true },
+    ];
+
+    // Wiedereinstieg: Trade beginnt höchstens 10 Min. nach Ende eines Verlust-Trades am selben Tag
+    const reentry = [];
+    dayKeys.forEach(k => {
+      const list = days[k];
+      list.forEach((i, idx) => {
+        const hit = list.slice(0, idx).some(p => p.loss && p.close && (i.open - p.close) >= 0 && (i.open - p.close) <= 10 * 60 * 1000);
+        if (hit) reentry.push(i);
+      });
+    });
+
+    return { items, skipped, days, dayKeys, dayNet, total, byNr, bySession, byDayCount, scen, reentry: rpGroup(reentry) };
+  }
+
+  /* ---- Auffälligkeiten (nur was sich aus den Daten ableiten lässt) ---- */
+  function rpInsights(c) {
+    const out = [];
+    const T = c.total;
+    const b = s => `<strong>${s}</strong>`;
+
+    if (T.comm > 0.004) {
+      if (T.gross > 0 && T.net < 0) {
+        out.push(`${b('Die Kommission hat den Monat entschieden.')} Brutto liegt der Monat im Plus (${rpR(T.gross)}), die ${T.n} Trades haben aber ${rpFmt(T.comm, false)} R Gebühren gekostet – netto bleiben ${rpR(T.net)}.`);
+      } else {
+        out.push(`${b('Kommission:')} ${T.n} Trades haben ${rpFmt(T.comm, false)} R Gebühren gekostet (≈ ${rpFmt(T.comm / T.n, false)} R pro Trade). Brutto ${rpR(T.gross)}, netto ${rpR(T.net)}.`);
+      }
+    }
+
+    const g1 = c.byNr[0], g23 = rpGroup(c.items.filter(i => i.nr === 2 || i.nr === 3)), g4 = c.byNr[3];
+    if (g1.n > 0 && (g23.n > 0 || g4.n > 0)) {
+      const parts = [];
+      if (g23.n > 0) parts.push(`Trade 2 und 3 zusammen: ${rpPct(g23.hit)} Trefferquote, ${rpR(g23.net)}`);
+      if (g4.n > 0)  parts.push(`ab Trade 4: ${rpPct(g4.hit)}, ${rpR(g4.net)}`);
+      out.push(`${b('Erster Trade des Tages:')} ${rpPct(g1.hit)} Trefferquote, netto ${rpR(g1.net)}. ${parts.join('; ')}.`);
+    }
+
+    if (c.reentry.n > 0) {
+      out.push(`${b('Wiedereinstieg nach Verlust:')} ${rpPl(c.reentry.n, 'Trade', 'Trades')} innerhalb von 10 Minuten nach einem Verlust-Trade: ${rpPct(c.reentry.hit)} Trefferquote, netto ${rpR(c.reentry.net)}.`);
+    }
+
+    const bd = c.byDayCount.filter(x => x.days > 0);
+    if (bd.length >= 2) {
+      out.push(`${b('Trades pro Tag:')} ` + bd.map(x => `${x.label} Trades: ${rpR(x.net)} (${x.plus} von ${rpPl(x.days, 'Tag', 'Tagen')} im Plus)`).join(' · ') + '.');
+    }
+
+    if (T.avgWin != null && T.avgLoss != null) {
+      const above = T.hit != null && T.hit >= T.breakEvenHit;
+      out.push(`${b('Chance-Risiko:')} Gewinner bringen im Schnitt ${rpFmt(T.avgWin, false)} R, Verlierer kosten ${rpFmt(T.avgLoss, false)} R. Dafür reichen netto ${rpPct(T.breakEvenHit)} Trefferquote zum Break-even – tatsächlich ${rpPct(T.hit)}, also ${above ? 'darüber' : 'darunter'}.`);
+    }
+
+    const ss = c.bySession.filter(s => s.key !== 'none');
+    if (ss.length >= 2) {
+      const best = ss.reduce((a, x) => x.net > a.net ? x : a);
+      const worst = ss.reduce((a, x) => x.net < a.net ? x : a);
+      out.push(`${b('Sessions:')} Stärkste Session ${best.label} (${rpR(best.net)}, ${best.n} Trades), schwächste ${worst.label} (${rpR(worst.net)}, ${worst.n} Trades).`);
+    }
+
+    const D = c.scen[4];
+    if (D.n < T.n && Math.abs(D.net - T.net) >= 0.005) {
+      out.push(`${b('Szenario „Stopp-Regel kombiniert“:')} ${rpR(D.net)} statt ${rpR(T.net)} – mit ${D.n} statt ${T.n} Trades (Details auf Seite 3).`);
+    }
+    return out;
+  }
+
+  /* ---- Darstellung ---- */
+  function rpKpi(label, value, sub, cls = '') {
+    return `<div class="rp-kpi"><div class="rp-kpi-label">${label}</div><div class="rp-kpi-value ${cls}">${value}</div><div class="rp-kpi-sub">${sub}</div></div>`;
+  }
+
+  function rpFilterText() {
+    const parts = [
+      `Typ: ${AppState.activeTypFilter}`,
+      `Kategorie: ${AppState.activeCatFilter}`,
+      `Stadium: ${AppState.activeStadiumFilter}`,
+    ];
+    if (AppState.avoidableFilter === 'ohne-vermeidbare') parts.push('nur regelkonform');
+    return parts.join(' · ');
+  }
+
+  function rpDateShort(key) { const [y, m, d] = key.split('-'); return `${d}.${m}.`; }
+
+  function rpSheetFoot(title, nr) {
+    return `<div class="rp-foot"><span>Monatsreport ${MONTHS_DE[reportMonth]} ${reportYear} · Seite ${nr} · ${title}</span><span class="rp-pg">${nr}</span></div>`;
+  }
+
+  function rpPage1(c) {
+    const T = c.total;
+    const range = c.dayKeys.length ? `${rpDateShort(c.dayKeys[0])}–${rpDateShort(c.dayKeys[c.dayKeys.length - 1])}${reportYear}` : '';
+    const ins = rpInsights(c);
+    return `
+    <section class="rp-sheet">
+      <div class="rp-head">
+        <div class="rp-kicker">TRADELOG · MONATSREPORT</div>
+        <h2>${MONTHS_DE[reportMonth]} ${reportYear}</h2>
+        <p>Quelle: Trade-Log (${T.n} abgeschlossene Trades, ${range}). Alle Werte in R (1 R = Risiko des jeweiligen Trades). Netto = nach Kommission.<br>Filter: ${rpFilterText()}</p>
+      </div>
+      <div class="rp-kpis">
+        ${rpKpi('Netto', rpR(T.net), 'nach Kommission', rpCls(T.net))}
+        ${rpKpi('Brutto (vor Kommission)', rpR(T.gross), 'vor Gebühren', rpCls(T.gross))}
+        ${rpKpi('Kommission', rpR(-T.comm), `≈ ${rpFmt(T.comm / T.n, false)} R pro Trade`, T.comm > 0.004 ? 'neg' : '')}
+        ${rpKpi('Trades / Tage', `${T.n} / ${T.days}`, `Ø ${(T.n / T.days).toFixed(1).replace('.', ',')} Trades pro Tag`)}
+        ${rpKpi('Trefferquote', rpPct(T.hit, 1), `${T.w} Gewinner · ${T.l} Verlierer${T.be ? ` · ${T.be} BE` : ''}`)}
+        ${rpKpi('Ø Gewinner / Ø Verlierer', `${T.avgWin != null ? rpFmt(T.avgWin, false) : '–'} R / ${T.avgLoss != null ? rpFmt(T.avgLoss, false) : '–'} R`, 'netto, bezogen auf das Trade-Risiko')}
+        ${rpKpi('Profitfaktor', T.pf != null ? T.pf.toFixed(2).replace('.', ',') : '–', `+${rpFmt(T.sumWin, false)} R / −${rpFmt(T.sumLoss, false)} R`, T.pf != null ? (T.pf >= 1 ? 'pos' : 'neg') : '')}
+        ${rpKpi('Tage im Plus', `${T.daysPlus} / ${T.days}`, `bester Tag ${rpR(T.bestDay)} · schwächster ${rpR(T.worstDay)}`)}
+      </div>
+      <h3 class="rp-h3">Was mir aufgefallen ist</h3>
+      <ul class="rp-insights">${ins.map(x => `<li>${x}</li>`).join('')}</ul>
+      ${c.skipped ? `<p class="rp-note">${c.skipped === 1 ? '1 Trade ohne Risiko-Angabe ist' : c.skipped + ' Trades ohne Risiko-Angabe sind'} in diesem Report nicht enthalten.</p>` : ''}
+      ${rpSheetFoot('Performance', 1)}
+    </section>`;
+  }
+
+  function rpIsoWeek(d) {
+    const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const day = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - day);
+    const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    return Math.ceil(((t - y0) / 86400000 + 1) / 7);
+  }
+
+  function rpPage2(c) {
+    const weekend = c.dayKeys.some(k => { const g = new Date(k + 'T12:00:00').getDay(); return g === 0 || g === 6; });
+    const cols = weekend ? 7 : 5;
+    const names = ['MO', 'DI', 'MI', 'DO', 'FR', 'SA', 'SO'].slice(0, cols);
+    const first = new Date(reportYear, reportMonth, 1);
+    const last  = new Date(reportYear, reportMonth + 1, 0);
+    const start = new Date(first); start.setDate(first.getDate() - ((first.getDay() + 6) % 7));
+    let cells = '';
+    for (let w = new Date(start); w <= last; w.setDate(w.getDate() + 7)) {
+      let wkNet = 0, wkN = 0, inMonth = 0;
+      let row = '';
+      for (let d = 0; d < cols; d++) {
+        const day = new Date(w); day.setDate(w.getDate() + d);
+        if (day.getMonth() !== reportMonth) { row += '<div class="rp-day empty"></div>'; continue; }
+        inMonth++;
+        const key = calDayKey(day);
+        const list = c.days[key];
+        const dd = String(day.getDate()).padStart(2, '0') + '.' + String(day.getMonth() + 1).padStart(2, '0') + '.';
+        if (list) {
+          const net = c.dayNet[key]; wkNet += net; wkN += list.length;
+          row += `<div class="rp-day ${net > 0.004 ? 'pos' : net < -0.004 ? 'neg' : 'flat'}"><div class="rp-day-date">${dd}</div><div class="rp-day-val">${rpR(net)}</div><div class="rp-day-sub">${list.length} Trade${list.length === 1 ? '' : 's'}</div></div>`;
+        } else {
+          row += `<div class="rp-day none"><div class="rp-day-date">${dd}</div></div>`;
+        }
+      }
+      if (!inMonth) continue; // Woche ohne sichtbaren Tag dieses Monats (z. B. Monat beginnt am Wochenende)
+      row += `<div class="rp-day week"><div class="rp-day-date">KW ${rpIsoWeek(new Date(w.getFullYear(), w.getMonth(), w.getDate() + 3))}</div>${wkN ? `<div class="rp-day-val">${rpR(wkNet)}</div><div class="rp-day-sub">${wkN} Trades</div>` : ''}</div>`;
+      cells += row;
+    }
+    const T = c.total;
+    return `
+    <section class="rp-sheet">
+      <div class="rp-head">
+        <div class="rp-kicker">SEITE 2</div>
+        <h2>Kalender</h2>
+        <p>Netto-R je Handelstag (nach Kommission) und Anzahl Trades. Rechts die Wochensumme.</p>
+      </div>
+      <div class="rp-cal" style="--rp-cols:${cols}">
+        ${names.map(n => `<div class="rp-cal-h">${n}</div>`).join('')}<div class="rp-cal-h">WOCHE</div>
+        ${cells}
+      </div>
+      <div class="rp-legend"><span class="lg pos"></span>Plus-Tag <span class="lg neg"></span>Minus-Tag <span class="lg flat"></span>±0 R</div>
+      <p class="rp-note">${T.days} Handelstage, ${T.daysPlus} davon im Plus · Monat gesamt ${rpR(T.net)} netto.</p>
+      ${rpSheetFoot('Kalender', 2)}
+    </section>`;
+  }
+
+  function rpTable(headers, rows, hlLast = false) {
+    return `<table class="rp-table"><thead><tr>${headers.map((h, i) => `<th class="${i ? 'r' : ''}">${h}</th>`).join('')}</tr></thead><tbody>${
+      rows.map(r => `<tr class="${r.hl ? 'hl' : ''}">${r.cells.map((cell, i) => `<td class="${i ? 'r' : ''} ${cell.cls || ''}">${cell.v !== undefined ? cell.v : cell}</td>`).join('')}</tr>`).join('')
+    }</tbody></table>`;
+  }
+
+  function rpPage3(c) {
+    const T = c.total;
+    const net = v => ({ v: rpFmt(v), cls: rpCls(v) });
+    const scenRows = c.scen.map(s => ({ hl: s.hl, cells: [s.label, String(s.n), net(s.gross), net(s.net)] }));
+    const nrRows = c.byNr.map(g => ({ cells: [g.label, String(g.n), g.n ? rpPct(g.hit) : '–', net(g.net)] }));
+    const sesRows = c.bySession.map(g => ({ cells: [g.label, String(g.n), rpPct(g.hit), net(g.net)] }));
+    const dayRows = c.byDayCount.map(g => ({ cells: [g.label, String(g.days), String(g.plus), net(g.net)] }));
+    const g4 = c.byNr[3];
+    const note4 = g4.n > 0 ? `Ab Trade 4 brutto ${rpR(g4.gross)}, ${g4.n === 1 ? 'der Trade kostet' : `die ${g4.n} Trades kosten`} ${rpFmt(g4.comm, false)} R Kommission – unterm Strich ${rpR(g4.net)}.` : '';
+    return `
+    <section class="rp-sheet">
+      <div class="rp-head">
+        <div class="rp-kicker">SEITE 3</div>
+        <h2>Overtrading-Analyse</h2>
+        <p>Was wäre gewesen, wenn …? Alle Szenarien mit den echten Trades des Monats in ihrer tatsächlichen Reihenfolge.</p>
+      </div>
+      <div class="rp-cols">
+        <div>
+          <h3 class="rp-h3">Szenarien</h3>
+          ${rpTable(['Szenario', 'Trades', 'Brutto R', 'Netto R'], scenRows)}
+          <p class="rp-note">A: Schluss nach dem ersten Gewinner · B: Schluss nach 2 Verlusten · C: höchstens 3 Trades pro Tag · D: alle Regeln zusammen (was zuerst eintritt). Break-even-Trades zählen weder als Gewinner noch als Verlierer.</p>
+        </div>
+        <div>
+          <h3 class="rp-h3">Nach Trade-Nummer des Tages</h3>
+          ${rpTable(['Trade', 'Anzahl', 'Treffer', 'Netto R'], nrRows)}
+          ${note4 ? `<p class="rp-note">${note4}</p>` : ''}
+        </div>
+        <div>
+          <h3 class="rp-h3">Nach Session</h3>
+          ${rpTable(['Session', 'Trades', 'Treffer', 'Netto R'], sesRows)}
+        </div>
+        <div>
+          <h3 class="rp-h3">Nach Trades pro Tag</h3>
+          ${rpTable(['Trades/Tag', 'Tage', 'Im Plus', 'Netto R'], dayRows)}
+        </div>
+      </div>
+      <p class="rp-note">Trefferquote = Gewinner / (Gewinner + Verlierer); Break-even-Trades werden wie im Dashboard nicht mitgezählt. Trades eines Tages werden nach Eröffnungszeit nummeriert.</p>
+      ${rpSheetFoot('Overtrading', 3)}
+    </section>`;
+  }
+
+  function renderReport() {
+    const host = document.getElementById('rp-doc');
+    if (!host) return;
+    document.getElementById('rp-month-label').textContent = `${MONTHS_DE[reportMonth]} ${reportYear}`;
+    const c = rpCompute(rpTradesOfMonth(reportYear, reportMonth));
+    if (c.items.length === 0) {
+      host.innerHTML = `<div class="rp-empty">Keine abgeschlossenen Trades mit Risiko-Angabe in ${MONTHS_DE[reportMonth]} ${reportYear}.<br><span>Filter: ${rpFilterText()}</span></div>`;
+      return;
+    }
+    host.innerHTML = rpPage1(c) + rpPage2(c) + rpPage3(c);
+  }
+
+  document.getElementById('rp-prev').addEventListener('click', () => {
+    if (--reportMonth < 0) { reportMonth = 11; reportYear--; }
+    renderReport();
+  });
+  document.getElementById('rp-next').addEventListener('click', () => {
+    if (++reportMonth > 11) { reportMonth = 0; reportYear++; }
+    renderReport();
+  });
+  document.getElementById('rp-print').addEventListener('click', () => window.print());
+
+  // Dateiname beim Speichern als PDF = Titel der Seite
+  let rpOldTitle = null;
+  window.addEventListener('beforeprint', () => {
+    if (currentPage === 'report') { rpOldTitle = document.title; document.title = `Monatsreport ${MONTHS_DE[reportMonth]} ${reportYear}`; }
+  });
+  window.addEventListener('afterprint', () => {
+    if (rpOldTitle !== null) { document.title = rpOldTitle; rpOldTitle = null; }
   });
 
   /* ---- Beim Start: Session prüfen ---- */
