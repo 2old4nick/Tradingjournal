@@ -2281,7 +2281,7 @@
     .rp-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
     .rp-month-label { font-weight: 700; font-size: 15px; min-width: 150px; text-align: center; }
     .rp-hint { color: var(--text-muted); font-size: 12px; flex: 1; min-width: 200px; }
-    #rc-canvas { display: block; width: 100%; max-width: min(480px, max(280px, calc((100vh - 260px) * 0.8))); height: auto; margin: 0 auto; border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
+    #rc-cover, #rc-canvas { display: block; width: 100%; max-width: min(480px, max(280px, calc((100vh - 260px) * 0.8))); height: auto; margin: 0 auto 22px; border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
 
     .rp-sheet {
       background: #fff; color: #15233f; border-radius: 10px;
@@ -3009,8 +3009,10 @@
         <div class="rp-toolbar">
           <span class="rp-month-label" id="rc-range-label"></span>
           <span class="rp-hint">Der Recap folgt den Filtern in der oberen Leiste (inklusive Zeitraum).</span>
-          <button class="btn btn-primary" id="rc-png">PNG herunterladen</button>
+          <button class="btn btn-primary" id="rc-cover-png">PNG Cover</button>
+          <button class="btn btn-primary" id="rc-png">PNG Zahlen</button>
         </div>
+        <canvas id="rc-cover" width="1080" height="1350" role="img" aria-label="Recap-Folie Cover"></canvas>
         <canvas id="rc-canvas" width="1080" height="1350" role="img" aria-label="Recap-Folie Zahlen"></canvas>
       </section>
 
@@ -6002,7 +6004,7 @@
 
 
   /* =============================================
-     INSTAGRAM-RECAP (Folie "Zahlen", 1080×1350)
+     INSTAGRAM-RECAP (Folien "Cover" und "Zahlen", 1080×1350)
      Gleiche Trades wie das Dashboard: alle Filter der Topleiste.
      Kennzahlen wie im Dashboard (Feld rr). Keine Geldbeträge.
   ============================================= */
@@ -6054,6 +6056,9 @@
 
     return {
       n: closed.length,
+      wins: wins.length,
+      losses: decisive.length - wins.length,
+      be: closed.length - decisive.length,
       totalR: rr.length ? sum : null,
       winrate: wr === null ? null : wr * 100,
       pf: grossLoss > 0 ? grossWin / grossLoss : null,
@@ -6104,6 +6109,39 @@
     curve.forEach((v, i) => { ctx.beginPath(); ctx.arc(px(i), py(v), curve.length > 25 ? 4 : 8, 0, 2 * Math.PI); ctx.fill(); });
   }
 
+  const rcSigned = v => v === null ? '–' : (v >= 0 ? '+' : '') + v.toFixed(2) + 'R';
+  const rcTone = (v, limit = 0) => v === null ? RC.text : v >= limit ? RC.green : RC.red;
+
+  function rcDrawCover(label, c) {
+    const ctx = document.getElementById('rc-cover').getContext('2d');
+    ctx.fillStyle = RC.bg; ctx.fillRect(0, 0, 1080, 1350);
+
+    rcText(ctx, 'TradeLog', 80, 110, rcMono(28), RC.text);
+    rcText(ctx, label, 1000, 110, rcSans(28), RC.muted, 'right');
+    rcText(ctx, 'MEINE TRADING-REISE', 80, 400, rcSans(34), RC.blue, 'left', 8);
+
+    const isWeek = label.startsWith('KW ');
+    rcText(ctx, isWeek ? 'Wochenrecap' : 'Trading-Recap', 80, 540, rcSans(112, 600), RC.text);
+    if (isWeek) rcText(ctx, label.split(' · ')[0], 80, 660, rcSans(112, 600), RC.text);
+    else rcText(ctx, label, 80, 630, rcSans(56), RC.muted);
+
+    if (c.n) {
+      // Große Zahl verkleinern, falls sie nicht in die Breite passt
+      const total = rcSigned(c.totalR);
+      ctx.font = rcMono(200);
+      const size = Math.min(200, Math.floor(200 * 920 / ctx.measureText(total).width));
+      rcText(ctx, total, 80, 920, rcMono(size), rcTone(c.totalR));
+
+      const counts = [`${c.n} ${c.n === 1 ? 'Trade' : 'Trades'}`, `${c.wins} Gewinner`, `${c.losses} Verlierer`];
+      if (c.be) counts.push(`${c.be} BE`);
+      rcText(ctx, counts.join(' · '), 80, 1010, rcSans(40), RC.muted);
+    } else {
+      rcText(ctx, 'Keine Trades für diese Filter', 80, 880, rcSans(40), RC.muted);
+    }
+    rcText(ctx, rcFilterNote(), 80, 1070, rcSans(26), RC.muted);
+    rcText(ctx, '1/3', 1000, 1270, rcMono(26), RC.muted, 'right');
+  }
+
   async function renderRecap() {
     const canvas = document.getElementById('rc-canvas');
 
@@ -6123,13 +6161,11 @@
     rcText(ctx, 'Die Zahlen', 80, 250, rcSans(72, 600), RC.text);
     rcText(ctx, rcFilterNote(), 80, 290, rcSans(26), RC.muted);
 
-    const signed = v => v === null ? '–' : (v >= 0 ? '+' : '') + v.toFixed(2) + 'R';
-    const tone = (v, limit = 0) => v === null ? RC.text : v >= limit ? RC.green : RC.red;
     const cards = [
-      ['GESAMT R', signed(c.totalR), tone(c.totalR)],
+      ['GESAMT R', rcSigned(c.totalR), rcTone(c.totalR)],
       ['WINRATE', c.winrate === null ? '–' : c.winrate.toFixed(1) + ' %', RC.text],
-      ['PROFITFAKTOR', c.pf === null ? '–' : c.pf.toFixed(2), tone(c.pf, 1)],
-      ['EXPECTANCY', signed(c.expectancy), tone(c.expectancy)],
+      ['PROFITFAKTOR', c.pf === null ? '–' : c.pf.toFixed(2), rcTone(c.pf, 1)],
+      ['EXPECTANCY', rcSigned(c.expectancy), rcTone(c.expectancy)],
     ];
     cards.forEach(([label, value, color], i) => {
       const x = 80 + (i % 2) * 472, y = 310 + Math.floor(i / 2) * 172;
@@ -6143,19 +6179,23 @@
     else rcText(ctx, 'Keine Trades für diese Filter', 540, 944, rcSans(32), RC.muted, 'center');
 
     rcText(ctx, '2/3', 1000, 1270, rcMono(26), RC.muted, 'right');
+    rcDrawCover(label, c);
     document.getElementById('rc-png').disabled = c.n === 0;
+    document.getElementById('rc-cover-png').disabled = c.n === 0;
   }
 
-  document.getElementById('rc-png').addEventListener('click', () => {
+  function rcDownload(canvasId, slide) {
     const name = rcRangeLabel().replace(/[^\wäöüÄÖÜ.]+/g, '-');
-    document.getElementById('rc-canvas').toBlob(blob => {
+    document.getElementById(canvasId).toBlob(blob => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `recap-${name}-zahlen.png`;
+      a.download = `recap-${name}-${slide}.png`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }, 'image/png');
-  });
+  }
+  document.getElementById('rc-cover-png').addEventListener('click', () => rcDownload('rc-cover', 'cover'));
+  document.getElementById('rc-png').addEventListener('click', () => rcDownload('rc-canvas', 'zahlen'));
 
 
   /* ---- Beim Start: Session prüfen ---- */
