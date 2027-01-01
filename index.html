@@ -2281,7 +2281,11 @@
     .rp-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
     .rp-month-label { font-weight: 700; font-size: 15px; min-width: 150px; text-align: center; }
     .rp-hint { color: var(--text-muted); font-size: 12px; flex: 1; min-width: 200px; }
-    #rc-cover, #rc-canvas { display: block; width: 100%; max-width: min(480px, max(280px, calc((100vh - 260px) * 0.8))); height: auto; margin: 0 auto 22px; border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
+    .rc-fields { display: grid; gap: 10px; max-width: 480px; margin: 0 auto 12px; }
+    .rc-fields label { display: grid; gap: 4px; font-size: 12px; color: var(--text-muted); }
+    .rc-fields input[type="text"], .rc-fields textarea { width: 100%; box-sizing: border-box; resize: vertical; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-default); background: var(--bg-card); color: inherit; font: inherit; font-size: 16px; }
+    #rc-img.has-image { touch-action: none; cursor: crosshair; }
+    #rc-cover, #rc-canvas, #rc-learn, #rc-img { display: block; width: 100%; max-width: min(480px, max(280px, calc((100vh - 260px) * 0.8))); height: auto; margin: 0 auto 22px; border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
 
     .rp-sheet {
       background: #fff; color: #15233f; border-radius: 10px;
@@ -3011,9 +3015,26 @@
           <span class="rp-hint">Der Recap folgt den Filtern in der oberen Leiste (inklusive Zeitraum).</span>
           <button class="btn btn-primary" id="rc-cover-png">PNG Cover</button>
           <button class="btn btn-primary" id="rc-png">PNG Zahlen</button>
+          <button class="btn btn-primary" id="rc-learn-png">PNG Learnings</button>
         </div>
         <canvas id="rc-cover" width="1080" height="1350" role="img" aria-label="Recap-Folie Cover"></canvas>
         <canvas id="rc-canvas" width="1080" height="1350" role="img" aria-label="Recap-Folie Zahlen"></canvas>
+        <div class="rc-fields">
+          <label>Das lief gut<textarea id="rc-good" rows="2" maxlength="140"></textarea></label>
+          <label>Fehler der Woche<textarea id="rc-bad" rows="2" maxlength="140"></textarea></label>
+          <label>Fokus nächste Woche<textarea id="rc-focus" rows="2" maxlength="140"></textarea></label>
+        </div>
+        <canvas id="rc-learn" width="1080" height="1350" role="img" aria-label="Recap-Folie Learnings"></canvas>
+        <div class="rc-fields">
+          <label>Bild (Foto oder Broker-Screenshot)<input type="file" id="rc-file" accept="image/*"></label>
+          <label>Überschrift<input type="text" id="rc-title" maxlength="60"></label>
+          <span class="rp-hint">Zum Abdecken von Beträgen und Kontonummern mit Maus oder Finger einen Balken über das Bild ziehen.</span>
+          <div class="rp-toolbar">
+            <button class="btn btn-primary" id="rc-undo" disabled>Rückgängig</button>
+            <button class="btn btn-primary" id="rc-img-png" disabled>PNG Bild</button>
+          </div>
+        </div>
+        <canvas id="rc-img" width="1080" height="1350" role="img" aria-label="Recap-Folie Bild"></canvas>
       </section>
 
       <section class="page" id="page-settings">
@@ -6141,6 +6162,69 @@
     rcText(ctx, '1/3', 1000, 1270, rcMono(26), RC.muted, 'right');
   }
 
+  /* Zeilenumbruch nach Breite; überlange Wörter werden getrennt */
+  function rcWrap(ctx, text, width) {
+    const lines = [];
+    text.split('\n').forEach(part => {
+      let line = '';
+      part.split(/\s+/).filter(Boolean).forEach(word => {
+        const next = line ? line + ' ' + word : word;
+        if (ctx.measureText(next).width <= width) { line = next; return; }
+        if (line) lines.push(line);
+        line = '';
+        for (const ch of word) {
+          if (line && ctx.measureText(line + ch).width > width) { lines.push(line); line = ''; }
+          line += ch;
+        }
+      });
+      if (line) lines.push(line);
+    });
+    return lines;
+  }
+
+  function rcDrawLearnings() {
+    const ctx = document.getElementById('rc-learn').getContext('2d');
+    const label = rcRangeLabel();
+
+    // Y zählt alle Trades, auch wenn oben "nur regelkonform" gewählt ist
+    const avoid = AppState.avoidableFilter;
+    AppState.avoidableFilter = null;
+    const all = liveTrades().filter(t => t.status === 'closed' && t.pnl != null);
+    AppState.avoidableFilter = avoid;
+    const ok = all.filter(t => !t.nicht_regelkonform).length;
+
+    ctx.fillStyle = RC.bg; ctx.fillRect(0, 0, 1080, 1350);
+    rcText(ctx, 'TradeLog', 80, 110, rcMono(28), RC.text);
+    rcText(ctx, label, 1000, 110, rcSans(28), RC.muted, 'right');
+    rcText(ctx, 'Learnings', 80, 250, rcSans(72, 600), RC.text);
+    const note = rcFilterNote().split(' · ').filter(n => n !== 'nur regelkonforme Trades').join(' · ');
+    rcText(ctx, note, 80, 290, rcSans(26), RC.muted);
+
+    rcBox(ctx, 80, 320, 920, 156);
+    rcText(ctx, 'REGELKONFORM', 116, 374, rcSans(26), RC.muted, 'left', 3);
+    rcText(ctx, all.length ? `${ok} von ${all.length} ${all.length === 1 ? 'Trade' : 'Trades'}` : '–', 116, 444, rcMono(56), RC.text);
+
+    [['rc-good', 'DAS LIEF GUT', RC.green], ['rc-bad', 'FEHLER DER WOCHE', RC.red], ['rc-focus', 'FOKUS NÄCHSTE WOCHE', RC.blue]]
+      .forEach(([id, title, color], i) => {
+        const y = 496 + i * 238;
+        rcBox(ctx, 80, y, 920, 218);
+        rcText(ctx, title, 116, y + 52, rcSans(26), color, 'left', 3);
+        const text = document.getElementById(id).value.trim() || '–';
+        // Schrift verkleinern, bis der Text in die Box passt
+        let size = 40, lines;
+        do {
+          size -= 2;
+          ctx.font = rcSans(size);
+          lines = rcWrap(ctx, text, 848);
+        } while (lines.length * size * 1.3 > 144 && size > 20);
+        lines.slice(0, Math.floor(144 / (size * 1.3))).forEach((line, n) =>
+          rcText(ctx, line, 116, y + 102 + n * size * 1.3, rcSans(size), RC.text));
+      });
+
+    rcText(ctx, '3/3', 1000, 1270, rcMono(26), RC.muted, 'right');
+    document.getElementById('rc-learn-png').disabled = all.length === 0;
+  }
+
   async function renderRecap() {
     const canvas = document.getElementById('rc-canvas');
 
@@ -6179,6 +6263,8 @@
 
     rcText(ctx, '2/3', 1000, 1270, rcMono(26), RC.muted, 'right');
     rcDrawCover(label, c);
+    rcDrawLearnings();
+    rcDrawImage();
     document.getElementById('rc-png').disabled = c.n === 0;
     document.getElementById('rc-cover-png').disabled = c.n === 0;
   }
@@ -6195,6 +6281,106 @@
   }
   document.getElementById('rc-cover-png').addEventListener('click', () => rcDownload('rc-cover', 'cover'));
   document.getElementById('rc-png').addEventListener('click', () => rcDownload('rc-canvas', 'zahlen'));
+  document.getElementById('rc-learn-png').addEventListener('click', () => rcDownload('rc-learn', 'learnings'));
+  ['rc-good', 'rc-bad', 'rc-focus'].forEach(id => document.getElementById(id).addEventListener('input', rcDrawLearnings));
+
+
+  /* ---- Bildfolie: nur im Speicher, nichts wird hochgeladen oder gesichert ---- */
+  const rcImg = { el: null, area: null, bars: [], drag: null };
+
+  function rcDrawImage() {
+    const ctx = document.getElementById('rc-img').getContext('2d');
+    ctx.fillStyle = RC.bg; ctx.fillRect(0, 0, 1080, 1350);
+    rcText(ctx, 'TradeLog', 80, 110, rcMono(28), RC.text);
+    rcText(ctx, rcRangeLabel(), 1000, 110, rcSans(28), RC.muted, 'right');
+
+    // Überschrift: höchstens zwei Zeilen, Schrift notfalls kleiner
+    const title = document.getElementById('rc-title').value.trim();
+    let size = 74, lines;
+    do {
+      size -= 2;
+      ctx.font = rcSans(size, 600);
+      lines = rcWrap(ctx, title, 920);
+    } while (lines.length > 2);
+    lines.forEach((line, i) => rcText(ctx, line, 80, 230 + i * size * 1.15, rcSans(size, 600), RC.text));
+
+    const top = lines.length > 1 ? 360 : lines.length ? 280 : 160;
+    const box = { x: 80, y: top, w: 920, h: 1270 - top };
+
+    if (!rcImg.el) {
+      rcBox(ctx, box.x, box.y, box.w, box.h);
+      rcText(ctx, 'Noch kein Bild gewählt', 540, box.y + box.h / 2, rcSans(32), RC.muted, 'center');
+    } else {
+      // Bild komplett einpassen (nichts wird abgeschnitten)
+      const iw = rcImg.el.naturalWidth, ih = rcImg.el.naturalHeight;
+      const k = Math.min(box.w / iw, box.h / ih);
+      const a = { x: (1080 - iw * k) / 2, y: box.y + (box.h - ih * k) / 2, w: iw * k, h: ih * k };
+      rcImg.area = a;
+      ctx.drawImage(rcImg.el, a.x, a.y, a.w, a.h);
+
+      // Balken sind relativ zum Bild gespeichert und wandern mit, wenn sich die Überschrift ändert
+      ctx.fillStyle = RC.line;
+      [...rcImg.bars, rcImg.drag].filter(Boolean).forEach(b => {
+        const x1 = Math.floor(a.x + Math.min(b.x1, b.x2) * a.w), y1 = Math.floor(a.y + Math.min(b.y1, b.y2) * a.h);
+        const x2 = Math.ceil(a.x + Math.max(b.x1, b.x2) * a.w), y2 = Math.ceil(a.y + Math.max(b.y1, b.y2) * a.h);
+        ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
+      });
+    }
+    document.getElementById('rc-undo').disabled = rcImg.bars.length === 0;
+    document.getElementById('rc-img-png').disabled = !rcImg.el;
+  }
+
+  /* Zeigerposition als Anteil am Bild (0 bis 1) */
+  function rcPoint(e) {
+    const r = e.target.getBoundingClientRect(), a = rcImg.area;
+    const clamp = v => Math.min(1, Math.max(0, v));
+    return {
+      x: clamp(((e.clientX - r.left) * 1080 / r.width - a.x) / a.w),
+      y: clamp(((e.clientY - r.top) * 1350 / r.height - a.y) / a.h),
+    };
+  }
+
+  const rcCanvasImg = document.getElementById('rc-img');
+  rcCanvasImg.addEventListener('pointerdown', e => {
+    if (!rcImg.el || e.button !== 0) return;
+    const p = rcPoint(e);
+    rcImg.drag = { x1: p.x, y1: p.y, x2: p.x, y2: p.y };
+    rcCanvasImg.setPointerCapture(e.pointerId);
+  });
+  rcCanvasImg.addEventListener('pointermove', e => {
+    if (!rcImg.drag) return;
+    const p = rcPoint(e);
+    rcImg.drag.x2 = p.x; rcImg.drag.y2 = p.y;
+    rcDrawImage();
+  });
+  rcCanvasImg.addEventListener('pointerup', () => {
+    const d = rcImg.drag;
+    if (!d) return;
+    rcImg.drag = null;
+    // Versehentliches Antippen ignorieren
+    if (Math.abs(d.x2 - d.x1) * rcImg.area.w > 6 && Math.abs(d.y2 - d.y1) * rcImg.area.h > 6) rcImg.bars.push(d);
+    rcDrawImage();
+  });
+  rcCanvasImg.addEventListener('pointercancel', () => { rcImg.drag = null; rcDrawImage(); });
+
+  document.getElementById('rc-file').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    const show = el => {
+      rcImg.el = el; rcImg.bars = []; rcImg.drag = null;
+      rcCanvasImg.classList.toggle('has-image', !!el);
+      rcDrawImage();
+      URL.revokeObjectURL(url);
+    };
+    img.onload = () => show(img);
+    img.onerror = () => { show(null); alert('Dieses Bild kann der Browser nicht öffnen. Bitte PNG oder JPG wählen.'); };
+    img.src = url;
+  });
+  document.getElementById('rc-title').addEventListener('input', rcDrawImage);
+  document.getElementById('rc-undo').addEventListener('click', () => { rcImg.bars.pop(); rcDrawImage(); });
+  document.getElementById('rc-img-png').addEventListener('click', () => rcDownload('rc-img', 'bild'));
 
 
   /* ---- Beim Start: Session prüfen ---- */
